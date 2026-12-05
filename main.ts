@@ -7,7 +7,7 @@
 // Price anchor: ETH $1,285.44 (CoinGecko, fetched 2026-12-05 23:32 WIB).
 // The call targets $1,450 — a bounce off the $1,200 round number after a
 // -17.6% liquidation cascade — with $1,200 as the checkable invalidation.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const CALL =
@@ -47,6 +47,13 @@ function main() {
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "entry.txt");
   writeFileSync(outPath, text, "utf8");
+
+  // Verify what was written by reading it back: the file must hold
+  // exactly the guarded call, byte for byte.
+  const written = readFileSync(outPath, "utf8");
+  if (written !== text) {
+    throw new Error("written entry.txt does not match the guarded call");
+  }
 }
 
 main();

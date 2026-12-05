@@ -18,17 +18,30 @@ const CALL =
   "into the bounce. Wrong if ETH closes below $1,200 — that breaks the " +
   "level and opens $1,000.";
 
+function sentenceCount(text) {
+  // Count only sentence-ending punctuation: a period (or ! / ?) that is
+  // followed by a space plus a capital letter, or by the end of the text.
+  // This keeps decimal points inside figures like -17.6% from counting.
+  const endings = text.match(/[.!?]+(?=\s+[A-Z]|$)/g);
+  return endings === null ? 0 : endings.length;
+}
+
 function main() {
   const outDir = process.env.OUTPUT_DIR || "/output";
   const text = CALL;
 
-  // Gate guards: 1-600 UTF-8 characters, not only whitespace.
+  // Gate guards: 1-600 UTF-8 characters, not only whitespace,
+  // exactly three sentences.
   const chars = [...text].length;
   if (chars < 1 || chars > 600) {
     throw new Error(`entry must be 1-600 characters, got ${chars}`);
   }
   if (text.trim().length === 0) {
     throw new Error("entry must not be only whitespace");
+  }
+  const sentences = sentenceCount(text);
+  if (sentences !== 3) {
+    throw new Error(`entry must be 3 sentences, got ${sentences}`);
   }
 
   mkdirSync(outDir, { recursive: true });
